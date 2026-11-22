@@ -9,7 +9,7 @@
 
 
   <link rel="preload" as="script" href="assets/js/data.js?v=20261122-192149-data-refresh">
-  <link rel="preload" as="script" href="assets/js/app.js?v=20260918-glass-default-v1">
+  <link rel="preload" as="script" href="assets/js/app.js?v=20261122-data-load-retry">
   <link rel="prefetch" as="document" href="index.html">
   <link rel="stylesheet" href="assets/css/frosted.css?v=20260918-glass-default-v1">
   <link rel="stylesheet" href="assets/css/themes.css?v=20260918-glass-default-v1">
@@ -137,11 +137,13 @@
     </div>
 
     <!-- 结果容器 -->
-    <div id="results"></div>
+    <div id="results">
+      <p id="dataLoading" class="empty-msg" role="status" data-error="课表加载失败，请刷新页面重试。">正在加载教室课表…</p>
+    </div>
   </main>
 
   <script src="assets/js/transitions.js?v=20260918-glass-default-v1"></script>
-  <script src="assets/js/data.js?v=20261122-192149-data-refresh"></script>
-  <script src="assets/js/app.js?v=20260918-glass-default-v1"></script>
+  <script id="classroomData" src="assets/js/data.js?v=20261122-192149-data-refresh"></script>
+  <script src="assets/js/app.js?v=20261122-data-load-retry" onerror="var status = document.getElementById('dataLoading'); status.textContent = status.dataset.error;"></script>
 </body>
 </html>

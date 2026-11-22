@@ -2,7 +2,7 @@
  * 空闲教室查询 - 应用逻辑
  */
 
-var DAY_NAMES = DATA_META.dayNames;
+var DAY_NAMES = typeof DATA_META === 'undefined' ? null : DATA_META.dayNames;
 
 // --- 时间段分组 ---
 var PERIOD_GROUPS = {
@@ -187,6 +187,8 @@ function scrollExpandedDayIntoView(container) {
 
 // --- 渲染 ---
 function render(options) {
+  if (!DAY_NAMES || typeof DATA === 'undefined') return;
+
   var week = document.getElementById('weekSel').value;
   var bld = document.getElementById('bldSel').value;
   var query = document.getElementById('searchInput').value.trim();
@@ -285,8 +287,35 @@ function render(options) {
 }
 
 // --- 初始化 ---
+function showDataLoadError() {
+  var status = document.getElementById('dataLoading');
+  status.textContent = status.dataset.error;
+}
+
+function retryDataLoad() {
+  var url = new URL(document.getElementById('classroomData').src);
+  url.searchParams.set('retry', Date.now());
+
+  var script = document.createElement('script');
+  script.onload = function() {
+    if (typeof DATA === 'undefined' || typeof DATA_META === 'undefined') {
+      showDataLoadError();
+      return;
+    }
+    init();
+  };
+  script.onerror = showDataLoadError;
+  script.src = url.href;
+  document.body.appendChild(script);
+}
+
 function init() {
-  if (!document.getElementById('weekSel') || typeof DATA === 'undefined') return;
+  if (!document.getElementById('weekSel')) return;
+  if (typeof DATA === 'undefined' || typeof DATA_META === 'undefined') {
+    retryDataLoad();
+    return;
+  }
+  DAY_NAMES = DATA_META.dayNames;
 
   // 教学楼和数据说明直接来自本次下载元信息。
   var bldSel = document.getElementById('bldSel');
